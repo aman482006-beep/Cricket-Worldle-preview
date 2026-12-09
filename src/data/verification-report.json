@@ -1,0 +1,288 @@
+{
+  "verifiedAt": "2026-12-09T05:16:08.040Z",
+  "source": "English Wikipedia Infobox cricketer + official IPL & Full-Member categories",
+  "existingTotal": 264,
+  "existingMatchedOnWikipedia": 264,
+  "existingUnmatched": [],
+  "existingFieldCorrectionsCount": 20,
+  "existingFieldCorrections": [
+    {
+      "player": "Hardik Pandya",
+      "field": "iplTeams",
+      "before": [
+        "MI",
+        "GT"
+      ],
+      "after": [
+        "MI",
+        "GT",
+        "PBKS"
+      ]
+    },
+    {
+      "player": "Mohammed Shami",
+      "field": "iplTeams",
+      "before": [
+        "GT",
+        "PBKS",
+        "DC",
+        "KKR",
+        "SRH"
+      ],
+      "after": [
+        "GT",
+        "PBKS",
+        "DC",
+        "KKR",
+        "SRH",
+        "LSG"
+      ]
+    },
+    {
+      "player": "Sanju Samson",
+      "field": "iplTeams",
+      "before": [
+        "RR",
+        "DC"
+      ],
+      "after": [
+        "RR",
+        "DC",
+        "CSK",
+        "KKR"
+      ]
+    },
+    {
+      "player": "Kuldeep Yadav",
+      "field": "iplTeams",
+      "before": [
+        "DC",
+        "KKR",
+        "MI"
+      ],
+      "after": [
+        "DC",
+        "KKR",
+        "MI",
+        "LSG"
+      ]
+    },
+    {
+      "player": "Ravi Bishnoi",
+      "field": "iplTeams",
+      "before": [
+        "LSG",
+        "PBKS"
+      ],
+      "after": [
+        "LSG",
+        "PBKS",
+        "RR"
+      ]
+    },
+    {
+      "player": "Shardul Thakur",
+      "field": "iplTeams",
+      "before": [
+        "CSK",
+        "DC",
+        "KKR",
+        "PBKS",
+        "LSG"
+      ],
+      "after": [
+        "CSK",
+        "DC",
+        "KKR",
+        "PBKS",
+        "LSG",
+        "MI"
+      ]
+    },
+    {
+      "player": "Sarfaraz Khan",
+      "field": "iplTeams",
+      "before": [
+        "DC",
+        "RCB",
+        "PBKS"
+      ],
+      "after": [
+        "DC",
+        "RCB",
+        "PBKS",
+        "CSK"
+      ]
+    },
+    {
+      "player": "Akash Deep",
+      "field": "iplTeams",
+      "before": [
+        "RCB",
+        "LSG"
+      ],
+      "after": [
+        "RCB",
+        "LSG",
+        "KKR"
+      ]
+    },
+    {
+      "player": "Venkatesh Iyer",
+      "field": "iplTeams",
+      "before": [
+        "KKR"
+      ],
+      "after": [
+        "KKR",
+        "RCB"
+      ]
+    },
+    {
+      "player": "Nitish Rana",
+      "field": "iplTeams",
+      "before": [
+        "KKR",
+        "MI",
+        "RR"
+      ],
+      "after": [
+        "KKR",
+        "MI",
+        "RR",
+        "DC"
+      ]
+    },
+    {
+      "player": "Yash Dayal",
+      "field": "battingHand",
+      "before": "Left",
+      "after": "Right"
+    },
+    {
+      "player": "Cameron Green",
+      "field": "iplTeams",
+      "before": [
+        "MI",
+        "RCB"
+      ],
+      "after": [
+        "MI",
+        "RCB",
+        "KKR"
+      ]
+    },
+    {
+      "player": "Liam Livingstone",
+      "field": "iplTeams",
+      "before": [
+        "PBKS",
+        "RR",
+        "RCB"
+      ],
+      "after": [
+        "PBKS",
+        "RR",
+        "RCB",
+        "SRH"
+      ]
+    },
+    {
+      "player": "Jonny Bairstow",
+      "field": "iplTeams",
+      "before": [
+        "SRH",
+        "PBKS"
+      ],
+      "after": [
+        "SRH",
+        "PBKS",
+        "MI"
+      ]
+    },
+    {
+      "player": "David Miller",
+      "field": "iplTeams",
+      "before": [
+        "PBKS",
+        "RR",
+        "GT",
+        "LSG"
+      ],
+      "after": [
+        "PBKS",
+        "RR",
+        "GT",
+        "LSG",
+        "DC"
+      ]
+    },
+    {
+      "player": "Anrich Nortje",
+      "field": "iplTeams",
+      "before": [
+        "DC",
+        "KKR"
+      ],
+      "after": [
+        "DC",
+        "KKR",
+        "LSG"
+      ]
+    },
+    {
+      "player": "Keshav Maharaj",
+      "field": "iplTeams",
+      "before": [
+        "RR"
+      ],
+      "after": [
+        "RR",
+        "MI"
+      ]
+    },
+    {
+      "player": "Rachin Ravindra",
+      "field": "iplTeams",
+      "before": [
+        "CSK"
+      ],
+      "after": [
+        "CSK",
+        "KKR"
+      ]
+    },
+    {
+      "player": "Jason Holder",
+      "field": "iplTeams",
+      "before": [
+        "SRH",
+        "CSK",
+        "KKR",
+        "LSG",
+        "RR"
+      ],
+      "after": [
+        "SRH",
+        "CSK",
+        "KKR",
+        "LSG",
+        "RR",
+        "GT"
+      ]
+    },
+    {
+      "player": "Matheesha Pathirana",
+      "field": "iplTeams",
+      "before": [
+        "CSK"
+      ],
+      "after": [
+        "CSK",
+        "KKR"
+      ]
+    }
+  ],
+  "newlyAddedVerifiedCount": 736,
+  "grandTotal": 1000
+}

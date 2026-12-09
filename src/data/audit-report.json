@@ -1,0 +1,73 @@
+{
+  "auditedAt": "2026-12-09T07:21:45.015Z",
+  "totalPlayers": 1000,
+  "resolvedWithInfobox": 1000,
+  "exactBirthDateCoverage": 974,
+  "fixesApplied": {
+    "birthYearFixed": 0,
+    "deceasedFixed": 0,
+    "battingHandFixed": 0,
+    "roleFixed": 0,
+    "countryFixed": 0,
+    "primaryIplFixed": 17,
+    "iplTeamsCleaned": 11,
+    "t20ModeFixed": 0,
+    "iplModeChanged": 0
+  },
+  "difficultyTiers": {
+    "starter": 190,
+    "mid": 340,
+    "knower": 470
+  },
+  "difficultyByMode": {
+    "ipl": {
+      "starter": 156,
+      "mid": 264,
+      "knower": 288
+    },
+    "t20": {
+      "starter": 175,
+      "mid": 318,
+      "knower": 380
+    },
+    "india": {
+      "starter": 58,
+      "mid": 137,
+      "knower": 271
+    },
+    "international": {
+      "starter": 132,
+      "mid": 203,
+      "knower": 199
+    }
+  },
+  "samples": {
+    "birthYearFixed": [],
+    "deceasedFixed": [],
+    "battingHandFixed": [],
+    "roleFixed": [],
+    "countryFixed": [],
+    "primaryIplFixed": [
+      "Arshdeep Singh: PBKS -> MI",
+      "Gurnoor Brar: GT -> PBKS",
+      "Hardik Pandya: MI -> PBKS",
+      "Harshal Patel: SRH -> GT",
+      "Jayant Yadav: MI -> GT",
+      "Khaleel Ahmed: CSK -> SRH",
+      "Kuldeep Yadav: DC -> LSG",
+      "Liam Livingstone: SRH -> CSK",
+      "Manimaran Siddharth: LSG -> RR",
+      "Mohammed Shami: LSG -> RR",
+      "Nathan Ellis: CSK -> SRH",
+      "Rishabh Pant: LSG -> DC",
+      "Sam Curran: CSK -> LSG",
+      "Sherfane Rutherford: GT -> MI",
+      "Suryansh Shedge: PBKS -> GT",
+      "T Natarajan: DC -> SRH",
+      "Tim David: MI -> RCB"
+    ],
+    "iplModeChanged": [],
+    "t20ModeFixed": [],
+    "unresolved": []
+  }
+}

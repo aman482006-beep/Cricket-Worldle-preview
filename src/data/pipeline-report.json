@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-09T07:21:45.685Z",
+  "totalPlayers": 1000,
+  "byMode": {
+    "ipl": 708,
+    "t20": 873,
+    "india": 466,
+    "international": 534
+  },
+  "byDifficulty": {
+    "starter": 190,
+    "mid": 340,
+    "knower": 470
+  },
+  "byRole": {
+    "Batsman": 281,
+    "All-Rounder": 258,
+    "Bowler": 351,
+    "Wicketkeeper": 110
+  },
+  "byCountry": {
+    "IND": 466,
+    "PAK": 40,
+    "AUS": 100,
+    "SA": 71,
+    "BAN": 24,
+    "NZ": 48,
+    "ENG": 64,
+    "WI": 63,
+    "AFG": 19,
+    "ZIM": 34,
+    "SL": 55,
+    "IRE": 16
+  },
+  "bundledPhotos": 0,
+  "newlyFetchedPhotos": 0,
+  "datasetBytes": 440424,
+  "warnings": []
+}
