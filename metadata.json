@@ -1,8 +1,0 @@
-{
-  "name": "Cricket Wordle",
-  "description": "A mobile-first daily cricket player guessing game built for YouTube Playables with instant autocomplete, 5-attribute deduction, daily IST streaks, and endless mode.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
