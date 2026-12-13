@@ -1,3 +1,15 @@
+// Load the matching CSS bundle relative to this GitHub Pages project path.
+async function loadStylesheet() {
+  const response = await fetch(new URL('./styles.bundle.gz', import.meta.url));
+  if (!response.ok) throw new Error(`Stylesheet bundle request failed: ${response.status}`);
+  if (!('DecompressionStream' in window)) throw new Error('Compressed stylesheet loading is not supported by this browser.');
+  const css = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.append(style);
+}
+await loadStylesheet();
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
