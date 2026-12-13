@@ -33,7 +33,7 @@ const towerImageUrl = `data:image/webp;base64,${towerBase64}`;
 const masterSuiteUrl = `data:image/webp;base64,${masterBase64}`;
 const css = await decodeGzipBase64(styleBase64);
 const style = document.createElement('style');
-style.textContent = css.replaceAll("url('./assets/tower-night.webp')", `url("${towerImageUrl}")`);
+style.textContent = css.replaceAll('./assets/tower-night.webp', towerImageUrl);
 document.head.append(style);
 
 const $ = (selector, root = document) => root.querySelector(selector);
