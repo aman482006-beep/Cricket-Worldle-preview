@@ -9,13 +9,16 @@ async function loadGzip(file) {
   return new Response(stream).text();
 }
 
-// The original bundle may contain root-relative asset URLs. Rewrite only the
-// local /assets/ prefix so images continue to work under a GitHub Pages
+// Rewrite local asset references so images also work under a GitHub Pages
 // repository path such as /Cricket-Worldle-preview/.
 function fixAssetPaths(source) {
   return source
-    .replace(/(["'(`])\\/assets\\//g, '$1./assets/')
-    .replace(/url\\(\\s*\\/assets\\//g, 'url(./assets/');
+    .replaceAll('"/assets/', '"./assets/')
+    .replaceAll("'/assets/", "'./assets/")
+    .replaceAll('`/assets/', '`./assets/')
+    .replaceAll('url(/assets/', 'url(./assets/')
+    .replaceAll('url("/assets/', 'url("./assets/')
+    .replaceAll("url('/assets/", "url('./assets/");
 }
 
 const [css, source] = await Promise.all([
