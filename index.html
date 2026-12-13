@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07101d" />
+  <meta name="description" content="Explore Evara Residences in Worli, South Mumbai. Select a floor, discover residences and step inside a 360° virtual tour." />
+  <title>EVARA RESIDENCES — An Elevated World of Living</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.167.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Evara Residences home">
+        <span class="brand-mark">E</span>
+        <span class="brand-copy"><strong>EVARA</strong><small>RESIDENCES</small></span>
+      </a>
+      <div class="project-meta">
+        <span class="meta-location"><span class="pin">⌖</span> Worli, South Mumbai</span>
+        <span class="meta-divider">•</span>
+        <span>20 Levels</span>
+        <span class="meta-divider">•</span>
+        <span>MahaRERA <b>P51900054892</b></span>
+      </div>
+      <div class="top-actions">
+        <span class="preview-pill"><i></i> Private Preview Open</span>
+        <button class="button button-gold button-small" id="bookTop"><span class="calendar-icon">▦</span> Book Private Tour <span>↗</span></button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="experience" id="experience" aria-label="Interactive tower explorer">
+        <div class="scene-backdrop"></div>
+        <div class="scene-glow scene-glow-a"></div>
+        <div class="scene-glow scene-glow-b"></div>
+        <div id="towerScene" class="tower-scene" aria-label="Interactive 3D residential tower. Drag to rotate, scroll to zoom.">
+          <div class="scene-loading" id="sceneLoading"><span class="loader-ring"></span><span>Preparing the tower experience</span></div>
+          <canvas id="towerCanvas"></canvas>
+        </div>
+
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> A LANDMARK IN WORLI</div>
+          <h1>A vertical world<br /><em>above the ordinary.</em></h1>
+          <p>Twenty levels of considered living. Explore the tower, discover the residences on each floor, and step inside with an immersive 360° tour.</p>
+          <div class="intro-actions">
+            <button class="button button-gold" id="exploreTower"><span class="play-icon">▶</span> Explore the Tower</button>
+            <button class="button button-quiet" id="openResidences">Discover Residences <span>↗</span></button>
+          </div>
+          <div class="quick-stats">
+            <div><span class="stat-icon">▥</span><b>20</b><small>Levels</small></div>
+            <span class="stat-sep"></span>
+            <div><span class="stat-icon">⌂</span><b>2.5–5</b><small>BHK residences</small></div>
+            <span class="stat-sep"></span>
+            <div><span class="stat-icon">◇</span><b>3</b><small>Residence collections</small></div>
+          </div>
+        </div>
+
+        <aside class="floor-rail-wrap">
+          <div class="rail-heading">SELECT A LEVEL</div>
+          <div class="floor-rail" id="floorRail" aria-label="Select building floor"></div>
+          <div class="rail-hint"><span class="drag-glyph">↕</span> Select a floor</div>
+        </aside>
+
+        <div class="tower-tip" id="towerTip">
+          <div class="tip-dot"></div>
+          <div><strong id="tipLevel">Level 6</strong><small id="tipCollection">The Emerald Podium Residences</small></div>
+          <button id="tipExplore" aria-label="Explore selected floor">↗</button>
+        </div>
+
+        <div class="bottom-instruction"><span class="mouse-outline">◉</span> Drag to rotate <span>·</span> Scroll to zoom <span>·</span> Select any level</div>
+
+        <div class="hero-footer">
+          <div class="floor-summary">
+            <span class="summary-label" id="summaryLevel">LEVEL 06</span>
+            <span class="summary-divider"></span>
+            <span class="summary-title" id="summaryCollection">THE EMERALD PODIUM RESIDENCES</span>
+            <span class="summary-note" id="summaryAvailable">3 residences available</span>
+          </div>
+          <button class="button button-gold button-explore" id="viewLevel">Explore this level <span>→</span></button>
+        </div>
+      </section>
+
+      <section class="collections-strip" aria-label="Evara residence collections">
+        <div class="collections-heading"><span class="eyebrow">THE EVARA COLLECTION</span><h2>Find your <em>perspective.</em></h2></div>
+        <button class="collection-card" data-floor="18">
+          <span class="collection-index">01</span><span class="collection-card-copy"><strong>The Evara Crown Penthouses</strong><small>Levels 15–20 · 4 &amp; 5 BHK</small></span><span class="collection-arrow">↗</span>
+        </button>
+        <button class="collection-card" data-floor="11">
+          <span class="collection-index">02</span><span class="collection-card-copy"><strong>The Horizon Sky Suites</strong><small>Levels 8–14 · 3 &amp; 4 BHK</small></span><span class="collection-arrow">↗</span>
+        </button>
+        <button class="collection-card active" data-floor="6">
+          <span class="collection-index">03</span><span class="collection-card-copy"><strong>The Emerald Podium Residences</strong><small>Levels 1–7 · 2.5 &amp; 3 BHK</small></span><span class="collection-arrow">↗</span>
+        </button>
+      </section>
+    </main>
+
+    <section class="residence-panel" id="residencePanel" aria-hidden="true">
+      <div class="panel-topline"><span class="panel-kicker">THE RESIDENCE COLLECTION</span><button class="icon-button panel-close" id="closePanel" aria-label="Close residences">×</button></div>
+      <div class="panel-heading-row">
+        <div><button class="back-link" id="backToTower">← Back to tower</button><h2 id="panelTitle">Level 6 <em>Residences</em></h2><p id="panelSubtitle">The Emerald Podium Residences · 3 residences on this level</p></div>
+        <div class="panel-controls"><span class="availability-pill"><i></i> Preview inventory</span><button class="button button-outline button-small" id="floorPlanBtn">▧ Floor plan</button></div>
+      </div>
+      <div class="residence-content">
+        <div class="residence-list-column">
+          <div class="list-caption">RESIDENCES ON THIS LEVEL <span id="unitCount">03 OPTIONS</span></div>
+          <div class="residence-list" id="residenceList"></div>
+        </div>
+        <aside class="selected-residence" id="selectedResidence"></aside>
+      </div>
+    </section>
+
+    <div class="modal-backdrop" id="tourModal" aria-hidden="true">
+      <section class="tour-modal" role="dialog" aria-modal="true" aria-label="360 degree virtual tour">
+        <div class="tour-image" id="tourImage">
+          <div class="tour-vignette"></div>
+          <div class="tour-topbar">
+            <div class="tour-brand"><span class="brand-mark">E</span><span class="brand-copy"><strong>EVARA</strong><small>RESIDENCES</small></span></div>
+            <div class="tour-residence-label"><span id="tourUnitName">Evara Residence A</span><i></i><span id="tourUnitSpecs">2.5 BHK · 1,320 sq. ft.</span></div>
+            <div class="tour-top-actions"><button class="tour-control" id="tourFullscreen" title="Full screen">⛶</button><button class="tour-control" id="tour360" title="360 degree view">360°</button><button class="tour-control close-tour" id="closeTour" aria-label="Close tour">×</button></div>
+          </div>
+          <div class="tour-help"><span>↔</span> Drag to look around <i>·</i> Scroll to zoom</div>
+          <div class="tour-hotspot hotspot-one" data-hotspot="Panoramic city view"><span></span><b>Panoramic city view</b></div>
+          <div class="tour-hotspot hotspot-two" data-hotspot="Grand living lounge"><span></span><b>Grand living lounge</b></div>
+          <div class="tour-hotspot hotspot-three" data-hotspot="Premium finishes"><span></span><b>Premium finishes</b></div>
+          <div class="hotspot-note" id="hotspotNote">Explore the details of your residence</div>
+          <div class="tour-bottom">
+            <div class="tour-room-tabs" id="roomTabs">
+              <button class="room-tab active" data-room="lounge"><span class="room-thumb thumb-lounge"></span><span>Grand Living Lounge</span></button>
+              <button class="room-tab" data-room="suite"><span class="room-thumb thumb-suite"></span><span>Master Suite</span></button>
+              <button class="room-tab" data-room="skyline"><span class="room-thumb thumb-skyline"></span><span>Golden-Hour Skyline</span></button>
+            </div>
+            <div class="tour-bottom-actions"><button class="button button-quiet button-small" id="tourDetails">Residence details ↗</button><button class="button button-gold button-small" id="bookFromTour">Book Private Tour ↗</button></div>
+          </div>
+          <div class="tour-360-indicator"><span>360°</span><small>IMMERSIVE VIEW</small></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-backdrop booking-backdrop" id="bookingModal" aria-hidden="true">
+      <section class="booking-modal" role="dialog" aria-modal="true" aria-label="Book a private tour">
+        <button class="icon-button booking-close" id="closeBooking" aria-label="Close booking form">×</button>
+        <div class="booking-art"><span class="eyebrow">A PRIVATE VIEWING</span><h2>Experience Evara<br /><em>in person.</em></h2><p>Tell us a little about your visit. Your request will be saved in this demo experience on this device.</p><div class="booking-art-bottom"><span>EVARA RESIDENCES</span><small>WORLI · SOUTH MUMBAI</small></div></div>
+        <form class="booking-form" id="bookingForm">
+          <span class="eyebrow">BOOK A PRIVATE TOUR</span>
+          <h3>Plan your visit</h3>
+          <label>Full name<input type="text" name="name" placeholder="Your name" required minlength="2" /></label>
+          <div class="form-two"><label>Email address<input type="email" name="email" placeholder="you@example.com" required /></label><label>Phone number<input type="tel" name="phone" placeholder="+91 98765 43210" required minlength="8" /></label></div>
+          <div class="form-two"><label>Preferred date<input type="date" name="date" required /></label><label>Preferred time<select name="time" required><option value="">Select a time</option><option>10:00 AM</option><option>12:00 PM</option><option>2:00 PM</option><option>4:00 PM</option><option>6:00 PM</option></select></label></div>
+          <label>Interested in<select name="interest"><option>Exploring the full project</option><option>The Emerald Podium Residences</option><option>The Horizon Sky Suites</option><option>The Evara Crown Penthouses</option><option>Residence 6A — 2.5 BHK</option><option>Residence 6B — 3 BHK</option></select></label>
+          <button class="button button-gold submit-booking" type="submit">Request a private tour <span>→</span></button>
+          <p class="form-disclaimer">Demo interaction · No request is sent to a sales team until a booking backend is connected.</p>
+          <div class="booking-success" id="bookingSuccess" hidden><span class="success-check">✓</span><strong>Visit request saved</strong><p>Your details have been saved locally in this browser. Connect a booking inbox or CRM to receive live enquiries.</p><button type="button" class="button button-outline button-small" id="successDone">Done</button></div>
+        </form>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="brand-mark">E</span><span class="brand-copy"><strong>EVARA</strong><small>RESIDENCES</small></span></div>
+      <span>Worli, South Mumbai · 20 Levels</span>
+      <span class="footer-rera">MahaRERA P51900054892</span>
+      <span class="footer-note">Concept recreation · Property details are demonstration content unless visible in the supplied reference video.</span>
+    </footer>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
