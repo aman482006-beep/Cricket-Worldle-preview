@@ -32,6 +32,14 @@ The supplied recording visibly identifies EVARA RESIDENCES, Worli / South Mumbai
 
 Other floors' unit inventory, floor plan graphics, all room imagery and tour booking are prototype/demo content. The visual tower is a procedural Three.js recreation, not the developer's original BIM/GLB model. The virtual tour uses panoramic-style imagery with drag-to-pan interaction, not original 360-degree capture. A real booking workflow requires a backend/CRM connection.
 
+## Deploy to GitHub Pages
+1. In the repository, open **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch **main** and folder **/(root)**, then save.
+4. Open the project URL: `https://aman482006-beep.github.io/Cricket-Worldle-preview/`.
+
+The site uses paths relative to the repository so it works from the GitHub Pages project subpath.
+
 ## Deploy to Vercel
 1. Create a new GitHub repository and upload the contents of this folder (the `index.html` file must be at the repository root).
 2. In Vercel, import that GitHub repository.
