@@ -1,40 +1,179 @@
-// GitHub Pages project sites live below /<repository-name>/, so all
-// runtime files must be resolved relative to this script, not the domain root.
-async function loadGzip(file) {
-  const url = new URL(file, import.meta.url);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not load ${url.pathname}: ${response.status}`);
-  if (!('DecompressionStream' in window)) throw new Error('This browser does not support compressed bundle loading.');
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+const collections = {
+  emerald: { name: 'The Emerald Podium Residences' },
+  horizon: { name: 'The Horizon Sky Suites' },
+  crown: { name: 'The Evara Crown Penthouses' }
+};
+
+// Level 6 details transcribed from the supplied reference video.
+const levelSixUnits = [
+  { id:'A', title:'Residence A — 2.5 BHK Podium Deck', type:'2.5 BHK', baths:'2.5 Baths', area:'1,320 sq. ft. RERA Carpet', direction:'East · Fountain Plaza & Palm Greens', price:'₹3.45 Cr', view:'East-facing · Fountain Plaza & Palm Greens', description:'A generous podium home with a landscaped outlook and a private deck.', image:'./assets/living-lounge.webp' },
+  { id:'B', title:'Residence B — 3 BHK Corner Sanctuary', type:'3 BHK', baths:'3 Baths + Study', area:'1,640 sq. ft. RERA Carpet', direction:'West · Sunset Promenade', price:'₹4.67 Cr', view:'West-facing · Sunset Promenade', description:'A corner residence with expansive living spaces and a west-facing sunset outlook.', image:'./assets/golden-hour-view.webp' },
+  { id:'C', title:'Residence C — 2.5 BHK Garden View', type:'2.5 BHK', baths:'2 Baths + Balcony', area:'1,290 sq. ft. RERA Carpet', direction:'North-East · Clubhouse & Water Court', price:'₹3.73 Cr', view:'North-East-facing · Clubhouse & Water Court', description:'A garden-view residence opening toward the landscaped clubhouse and water court.', image:'./assets/master-suite.webp' }
+];
+
+const rooms = {
+  lounge: {name:'Grand Living Lounge',src:'./assets/living-lounge.webp',note:'Golden-Hour Skyline Vista'},
+  suite: {name:'Master Suite',src:'./assets/master-suite.webp',note:'Private suite with considered finishes'},
+  skyline: {name:'Golden-Hour Skyline',src:'./assets/golden-hour-view.webp',note:'Panoramic city and sunset outlook'}
+};
+let selectedFloor = 6;
+let selectedUnitIndex = 0;
+let activeRoom = 'lounge';
+let panTarget = 0, panCurrent = 0, zoom = 1, dragging = false, pointerStart = 0, panStart = 0, rafId = 0;
+
+function collectionForFloor(level) { return level >= 15 ? collections.crown : level >= 8 ? collections.horizon : collections.emerald; }
+function inventoryForFloor(level) {
+  if (level === 6) return levelSixUnits;
+  const collection = collectionForFloor(level);
+  const low = level <= 7, mid = level <= 14;
+  const plans = low ? ['2.5 BHK','3 BHK','2.5 BHK'] : mid ? ['3 BHK','3 BHK','4 BHK'] : ['4 BHK','4 BHK','5 BHK'];
+  return ['A','B','C'].map((id,i) => ({
+    id, title:`Residence ${id} — ${plans[i]} ${['Podium Deck','Corner Sanctuary','Garden View'][i]}`,
+    type:plans[i], baths:['2.5 Baths','3 Baths + Study','2 Baths + Balcony'][i],
+    area:'Area details on request',
+    direction:['East · Landscaped outlook','West · Skyline view','North-East · Garden view'][i],
+    price:'Pricing on request', view:['East-facing','West-facing','North-East-facing'][i],
+    description:`${collection.name}. Illustrative preview only; residence sizes, pricing and availability have not been supplied for this level.`,
+    image:['./assets/living-lounge.webp','./assets/golden-hour-view.webp','./assets/master-suite.webp'][i]
+  }));
 }
-
-// Rewrite local asset references so images also work under a GitHub Pages
-// repository path such as /Cricket-Worldle-preview/.
-function fixAssetPaths(source) {
-  return source
-    .replaceAll('"/assets/', '"./assets/')
-    .replaceAll("'/assets/", "'./assets/")
-    .replaceAll('`/assets/', '`./assets/')
-    .replaceAll('url(/assets/', 'url(./assets/')
-    .replaceAll('url("/assets/', 'url("./assets/')
-    .replaceAll("url('/assets/", "url('./assets/");
+function setActiveView(mode) { $$('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === mode)); }
+function setFloor(level) {
+  selectedFloor = Number(level);
+  const collection = collectionForFloor(selectedFloor);
+  $$('.floor-button').forEach(button => {
+    const active = Number(button.dataset.floor) === selectedFloor;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  $('#labelLevel').textContent = `Level ${selectedFloor}`;
+  $('#labelCollection').textContent = collection.name;
+  $('#pillLevel').textContent = `Level ${selectedFloor}`;
+  $('#pillCollection').textContent = collection.name;
+  const pct = 75 - (selectedFloor - 1) * 2.25;
+  $('#floorBeam').style.top = `${pct}%`;
+  $('#towerLabel').style.top = `${pct - 6}%`;
+  if ($('#residenceDrawer').classList.contains('open')) renderUnits();
 }
+function buildRail() {
+  const rail = $('#floorRail'); rail.innerHTML = '';
+  for (let level = 20; level >= 1; level--) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'floor-button'; button.dataset.floor = level;
+    button.textContent = level; button.setAttribute('aria-label', `Select level ${level}`);
+    button.addEventListener('click', () => setFloor(level)); rail.append(button);
+  }
+  setFloor(selectedFloor);
+}
+function renderUnits() {
+  const units = inventoryForFloor(selectedFloor);
+  selectedUnitIndex = Math.min(selectedUnitIndex, units.length - 1);
+  $('#drawerLevel').textContent = String(selectedFloor).padStart(2,'0');
+  $('#drawerCollection').textContent = collectionForFloor(selectedFloor).name.toUpperCase();
+  $('#availableCount').textContent = units.length;
+  $('#unitList').innerHTML = units.map((u,i) => `<button class="unit-card ${i === selectedUnitIndex ? 'active' : ''}" data-unit-index="${i}" type="button"><span class="unit-main"><strong>${u.title}</strong><span class="unit-meta"><b>${u.type}</b>　·　${u.baths}　·　${u.area}</span></span><span class="unit-side">◉ ${u.direction}</span><span class="unit-price"><strong>${u.price}</strong><small>${selectedFloor === 6 ? 'AVAILABLE' : 'PREVIEW'}</small></span></button>`).join('');
+  $$('.unit-card').forEach(button => button.addEventListener('click', () => { selectedUnitIndex = Number(button.dataset.unitIndex); renderUnits(); }));
+  const unit = units[selectedUnitIndex];
+  $('#selectedUnit').innerHTML = `<span class="selected-kicker">SELECTED RESIDENCE</span><h3>Evara ${unit.title}</h3><p>Level ${selectedFloor} · ${unit.area} · ${unit.price}</p><div class="unit-facts"><span><i>⌂</i>${unit.type}</span><span><i>◈</i>${unit.view}</span></div><div class="unit-buttons"><button class="unit-action primary" data-open-room="lounge">◉ 360° Living Lounge</button><button class="unit-action" data-open-room="suite">◉ 360° Master Suite</button><button class="unit-action" data-open-room="skyline">◉ Golden-Hour Skyline</button><button class="unit-action" data-open-room="concierge">◉ Private Tour Enquiry</button></div>`;
+  $$('[data-open-room]').forEach(button => button.addEventListener('click', () => button.dataset.openRoom === 'concierge' ? openBooking() : openTour(button.dataset.openRoom)));
+}
+function openDrawer() {
+  setActiveView('tower'); renderUnits();
+  $('#residenceDrawer').classList.add('open'); $('#residenceDrawer').setAttribute('aria-hidden','false');
+}
+function closeDrawer() { $('#residenceDrawer').classList.remove('open'); $('#residenceDrawer').setAttribute('aria-hidden','true'); }
+function animatePan() {
+  const img = $('#tourImage');
+  const step = () => {
+    panCurrent += (panTarget - panCurrent) * .095;
+    img.style.transform = `translate(calc(-50% + ${panCurrent}px), -50%) scale(${zoom})`;
+    if (Math.abs(panTarget - panCurrent) > .12 || dragging) rafId = requestAnimationFrame(step); else rafId = 0;
+  };
+  if (!rafId) rafId = requestAnimationFrame(step);
+}
+function setRoom(key) {
+  if (!rooms[key]) return;
+  activeRoom = key; const room = rooms[key];
+  $('#tourImage').src = room.src; $('#tourImage').alt = room.name;
+  $('#hotspotNote').textContent = room.note; $('#hotspotNote').classList.remove('show');
+  $$('.room-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.room === key));
+  panTarget = 0; panCurrent = 0; zoom = 1; animatePan();
+}
+function openTour(room = 'lounge') {
+  setActiveView('tour'); closeDrawer(); setRoom(room);
+  const unit = inventoryForFloor(selectedFloor)[selectedUnitIndex];
+  $('#tourUnitTitle').textContent = unit.title;
+  $('.tour-unit-title span').textContent = `${unit.type} · ${unit.area.replace(' RERA Carpet','')}`;
+  $('#virtualTour').classList.add('open'); $('#virtualTour').setAttribute('aria-hidden','false');
+}
+function closeTour() { $('#virtualTour').classList.remove('open'); $('#virtualTour').setAttribute('aria-hidden','true'); setActiveView('tower'); }
+function openBooking() { $('#bookingModal').classList.add('open'); $('#bookingModal').setAttribute('aria-hidden','false'); }
+function closeBooking() { $('#bookingModal').classList.remove('open'); $('#bookingModal').setAttribute('aria-hidden','true'); }
+function openFloorPlan() {
+  const unit = inventoryForFloor(selectedFloor)[selectedUnitIndex];
+  const copy = $('#floorplanModal .plan-modal-copy');
+  copy.querySelector('span').textContent = `LEVEL ${String(selectedFloor).padStart(2,'0')} · RESIDENCE ${unit.id}`;
+  copy.querySelector('p').textContent = `${unit.type} · ${unit.area}`;
+  setActiveView('floorplan'); $('#floorplanModal').classList.add('open'); $('#floorplanModal').setAttribute('aria-hidden','false');
+}
+function closeFloorPlan() { $('#floorplanModal').classList.remove('open'); $('#floorplanModal').setAttribute('aria-hidden','true'); setActiveView('tower'); }
 
-const [css, source] = await Promise.all([
-  loadGzip('./styles.bundle.gz'),
-  loadGzip('./app.bundle.gz')
-]);
+buildRail();
+$('#exploreLevel').addEventListener('click', openDrawer);
+$('#floorPill').addEventListener('click', openDrawer);
+$('#floorPill').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(); } });
+$('#towerLabel').addEventListener('click', openDrawer); $('#towerLabel').style.cursor = 'pointer';
+$('#closeDrawer').addEventListener('click', closeDrawer);
+$('#backTower').addEventListener('click', closeDrawer);
+$('#roomTabs').addEventListener('click', e => { const tab = e.target.closest('[data-room]'); if (tab) setRoom(tab.dataset.room); });
+$('#closeTour').addEventListener('click', closeTour);
+$('#tourBack').addEventListener('click', () => { closeTour(); openDrawer(); });
+$('#tourResidenceDetails').addEventListener('click', () => { closeTour(); openDrawer(); });
+$('#bookTop').addEventListener('click', openBooking);
+$('#bookFromTour').addEventListener('click', openBooking);
+$('#floorPlanTop').addEventListener('click', openFloorPlan);
+$('#openFloorPlan').addEventListener('click', openFloorPlan);
+$$('[data-close="booking"]').forEach(el => el.addEventListener('click', closeBooking));
+$$('[data-close="floorplan"]').forEach(el => el.addEventListener('click', closeFloorPlan));
+$$('.tour-hotspot').forEach(button => button.addEventListener('click', () => { $('#hotspotNote').textContent = button.dataset.note; $('#hotspotNote').classList.add('show'); }));
+$('#tour360').addEventListener('click', () => { panTarget = panTarget === 0 ? -180 : 0; animatePan(); });
+$('#tourFullscreen').addEventListener('click', async () => {
+  try { if (!document.fullscreenElement) await $('#virtualTour').requestFullscreen(); else await document.exitFullscreen(); }
+  catch (error) { console.warn('Fullscreen unavailable', error); }
+});
+$('#bookingForm').addEventListener('submit', event => {
+  event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+  try { const records = JSON.parse(localStorage.getItem('evara-demo-enquiries') || '[]'); records.push({...data,savedAt:new Date().toISOString()}); localStorage.setItem('evara-demo-enquiries',JSON.stringify(records)); }
+  catch (error) { console.warn('Local enquiry could not be saved', error); }
+  $('#bookingSuccess').hidden = false;
+});
+$('#bookingSuccess [data-close="booking"]').addEventListener('click', () => { $('#bookingSuccess').hidden = true; });
 
-const style = document.createElement('style');
-style.textContent = fixAssetPaths(css);
-document.head.append(style);
+const panorama = $('#tourPanorama');
+panorama.addEventListener('pointerdown', event => { dragging = true; pointerStart = event.clientX; panStart = panTarget; panorama.setPointerCapture(event.pointerId); });
+panorama.addEventListener('pointermove', event => { if (!dragging) return; panTarget = Math.max(-260, Math.min(260, panStart + (event.clientX - pointerStart) * 1.05)); animatePan(); });
+const stopDrag = () => { dragging = false; animatePan(); };
+panorama.addEventListener('pointerup', stopDrag); panorama.addEventListener('pointercancel', stopDrag); panorama.addEventListener('lostpointercapture', stopDrag);
+panorama.addEventListener('wheel', event => { event.preventDefault(); zoom = Math.max(1, Math.min(1.6, zoom + (event.deltaY < 0 ? .06 : -.06))); animatePan(); }, {passive:false});
+window.addEventListener('keydown', event => { if (event.key === 'Escape') { closeTour(); closeDrawer(); closeBooking(); closeFloorPlan(); } });
+$$('.view-tab').forEach(tab => tab.addEventListener('click', () => {
+  if (tab.dataset.view === 'tour') openTour('lounge');
+  if (tab.dataset.view === 'floorplan') openFloorPlan();
+  if (tab.dataset.view === 'tower') { closeTour(); closeDrawer(); closeFloorPlan(); setActiveView('tower'); }
+}));
 
-const moduleUrl = URL.createObjectURL(
-  new Blob([fixAssetPaths(source)], { type: 'text/javascript' })
-);
-try {
-  await import(moduleUrl);
-} finally {
-  URL.revokeObjectURL(moduleUrl);
+// Subtle pointer parallax gives the static architectural render some depth.
+const towerView = $('#towerView');
+if (matchMedia('(pointer:fine)').matches) {
+  towerView.addEventListener('pointermove', event => {
+    if ($('#residenceDrawer').classList.contains('open')) return;
+    const rect = towerView.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    $('.tower-image').style.backgroundPosition = `calc(50% + ${x*12}px) calc(44% + ${y*8}px)`;
+  });
+  towerView.addEventListener('pointerleave', () => { $('.tower-image').style.backgroundPosition = 'center 44%'; });
 }
