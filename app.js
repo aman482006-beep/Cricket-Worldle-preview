@@ -1,14 +1,40 @@
-// Load the matching CSS bundle relative to this GitHub Pages project path.
-async function loadStylesheet() {
-  const response = await fetch(new URL('./styles.bundle.gz', import.meta.url));
-  if (!response.ok) throw new Error(`Stylesheet bundle request failed: ${response.status}`);
-  if (!('DecompressionStream' in window)) throw new Error('Compressed stylesheet loading is not supported by this browser.');
-  const css = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
-  const style = document.createElement('style');
-  style.textContent = css;
-  document.head.append(style);
+// Load the stylesheet and photorealistic scene assets as text-safe base64 parts.
+async function readText(path) {
+  const response = await fetch(new URL(path, import.meta.url));
+  if (!response.ok) throw new Error(`Asset request failed: ${path} (${response.status})`);
+  return (await response.text()).trim();
 }
-await loadStylesheet();
+async function readParts(paths) {
+  return (await Promise.all(paths.map(readText))).join('').replace(/\s/g, '');
+}
+async function decodeGzipBase64(base64) {
+  const binary = atob(base64);
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+const [styleBase64, towerBase64, masterBase64] = await Promise.all([
+  readText('./styles.bundle.gz.b64'),
+  readParts([
+    './assets/tower-night.part1',
+    './assets/tower-night.part1-tail',
+    './assets/tower-night.part2',
+    './assets/tower-night.part3',
+    './assets/tower-night.part4'
+  ]),
+  readParts([
+    './assets/master-suite.part1',
+    './assets/master-suite.part2',
+    './assets/master-suite.part3',
+    './assets/master-suite.part4'
+  ])
+]);
+const towerImageUrl = `data:image/webp;base64,${towerBase64}`;
+const masterSuiteUrl = `data:image/webp;base64,${masterBase64}`;
+const css = await decodeGzipBase64(styleBase64);
+const style = document.createElement('style');
+style.textContent = css.replaceAll("url('./assets/tower-night.webp')", `url("${towerImageUrl}")`);
+document.head.append(style);
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -31,6 +57,8 @@ const rooms = {
   suite: {name:'Master Suite',src:'./assets/master-suite.webp',note:'Private suite with considered finishes'},
   skyline: {name:'Golden-Hour Skyline',src:'./assets/golden-hour-view.webp',note:'Panoramic city and sunset outlook'}
 };
+rooms.suite.src = masterSuiteUrl;
+levelSixUnits[2].image = masterSuiteUrl;
 let selectedFloor = 6;
 let selectedUnitIndex = 0;
 let activeRoom = 'lounge';
