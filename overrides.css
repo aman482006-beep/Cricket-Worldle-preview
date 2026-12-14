@@ -270,3 +270,20 @@ html,body{background:#02090b;color:#f0f4ee}
   .room-tab{padding:0 9px!important;font-size:8px!important}
   .tour-hotspot{font-size:8px!important}
 }
+
+
+/* Smoothness pass: selection, drawer, room changes and interactive hotspots */
+.floor-button{transition:background-color .32s ease,color .32s ease,width .32s ease,transform .32s ease,border-color .32s ease!important}
+.floor-button.active{transform:scale(1.035)!important}
+.floor-pill{transition:background .35s ease,border-color .35s ease,box-shadow .35s ease!important}
+.residence-drawer{transition:transform .72s cubic-bezier(.22,.78,.18,1),opacity .5s ease!important;will-change:transform,opacity}
+.tour-panorama img{transition:opacity .52s ease,transform .12s linear!important;will-change:transform,opacity}
+.room-tab{transition:background .35s ease,color .35s ease,transform .35s ease,border-color .35s ease!important}
+.room-tab.active{transform:translateY(-1px)!important}
+.tour-hotspot{transition:transform .35s ease,background .35s ease,box-shadow .35s ease!important}
+.tour-hotspot:hover{transform:translateY(-2px)!important;box-shadow:0 8px 24px rgba(0,0,0,.34),0 0 0 1px rgba(45,229,170,.2)!important}
+.tour-hotspot i{animation:hotspotGlow 2.4s ease-in-out infinite}
+@keyframes hotspotGlow{0%,100%{box-shadow:0 0 4px rgba(45,229,170,.4)}50%{box-shadow:0 0 14px rgba(45,229,170,.9)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
