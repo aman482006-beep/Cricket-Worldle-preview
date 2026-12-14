@@ -13,7 +13,7 @@ async function decodeGzipBase64(base64) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).text();
 }
-const [styleBase64, towerBase64, masterBase64] = await Promise.all([
+const [styleBase64, towerBase64, masterBase64, loungeBase64] = await Promise.all([
   readText('./styles.bundle.gz.b64'),
   readParts([
     './assets/tower-night.part1',
@@ -27,10 +27,18 @@ const [styleBase64, towerBase64, masterBase64] = await Promise.all([
     './assets/master-suite.part2',
     './assets/master-suite.part3',
     './assets/master-suite.part4'
+  ]),
+  readParts([
+    './assets/living-lounge-gen-01.b64',
+    './assets/living-lounge-gen-02.b64',
+    './assets/living-lounge-gen-03.b64',
+    './assets/living-lounge-gen-04.b64',
+    './assets/living-lounge-gen-05.b64'
   ])
 ]);
 const towerImageUrl = `data:image/webp;base64,${towerBase64}`;
 const masterSuiteUrl = `data:image/webp;base64,${masterBase64}`;
+const loungeImageUrl = `data:image/webp;base64,${loungeBase64}`;
 const [css, overrides] = await Promise.all([
   decodeGzipBase64(styleBase64),
   readText('./overrides.css')
@@ -61,6 +69,7 @@ const rooms = {
   skyline: {name:'Golden-Hour Skyline',src:'./assets/golden-hour-view.webp',note:'Panoramic city and sunset outlook'}
 };
 rooms.suite.src = masterSuiteUrl;
+rooms.lounge.src = loungeImageUrl;
 levelSixUnits[2].image = masterSuiteUrl;
 let selectedFloor = 6;
 let selectedUnitIndex = 0;
