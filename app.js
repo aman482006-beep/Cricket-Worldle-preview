@@ -1,4 +1,5 @@
 import { createPanoramaViewer } from './panorama.js';
+import { createTower3D } from './tower3d.js';
 // Load the stylesheet and photorealistic scene assets as text-safe base64 parts.
 async function readText(path) {
   const response = await fetch(new URL(path, import.meta.url));
@@ -85,6 +86,7 @@ let selectedFloor = 6;
 let selectedUnitIndex = 0;
 let activeRoom = 'lounge';
 let panoramaViewer = null;
+let tower3D = null;
 function getPanoramaViewer() {
   if (!panoramaViewer) {
     panoramaViewer = createPanoramaViewer($('#tourPanorama'), {
@@ -116,6 +118,7 @@ function inventoryForFloor(level) {
 function setActiveView(mode) { $$('.view-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === mode)); }
 function setFloor(level) {
   selectedFloor = Number(level);
+  if (tower3D && tower3D.selectedFloor !== selectedFloor) tower3D.selectFloor(selectedFloor, false);
   const collection = collectionForFloor(selectedFloor);
   $$('.floor-button').forEach(button => {
     const active = Number(button.dataset.floor) === selectedFloor;
@@ -209,6 +212,7 @@ function openFloorPlan() {
 function closeFloorPlan() { $('#floorplanModal').classList.remove('open'); $('#floorplanModal').setAttribute('aria-hidden','true'); setActiveView('tower'); }
 
 buildRail();
+tower3D = createTower3D($('#tower3DStage'), { onSelectFloor: level => { if (selectedFloor !== level) setFloor(level); } });
 $('#exploreLevel').addEventListener('click', openDrawer);
 $('#floorPill').addEventListener('click', openDrawer);
 $('#floorPill').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(); } });
