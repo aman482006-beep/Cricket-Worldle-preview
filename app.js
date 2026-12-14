@@ -1,3 +1,4 @@
+import { createPanoramaViewer } from './panorama.js';
 // Load the stylesheet and photorealistic scene assets as text-safe base64 parts.
 async function readText(path) {
   const response = await fetch(new URL(path, import.meta.url));
@@ -13,7 +14,7 @@ async function decodeGzipBase64(base64) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).text();
 }
-const [styleBase64, towerBase64, masterBase64, loungeBase64] = await Promise.all([
+const [styleBase64, towerBase64, loungeBase64] = await Promise.all([
   readText('./styles.bundle.gz.b64'),
   readParts([
     './assets/tower-night.part1',
@@ -21,12 +22,6 @@ const [styleBase64, towerBase64, masterBase64, loungeBase64] = await Promise.all
     './assets/tower-night.part2',
     './assets/tower-night.part3',
     './assets/tower-night.part4'
-  ]),
-  readParts([
-    './assets/master-suite.part1',
-    './assets/master-suite.part2',
-    './assets/master-suite.part3',
-    './assets/master-suite.part4'
   ]),
   readParts([
     './assets/living-lounge-gen-01.b64',
@@ -37,7 +32,6 @@ const [styleBase64, towerBase64, masterBase64, loungeBase64] = await Promise.all
   ])
 ]);
 const towerImageUrl = `data:image/webp;base64,${towerBase64}`;
-const masterSuiteUrl = `data:image/webp;base64,${masterBase64}`;
 const loungeImageUrl = `data:image/webp;base64,${loungeBase64}`;
 const [css, overrides] = await Promise.all([
   decodeGzipBase64(styleBase64),
@@ -64,17 +58,44 @@ const levelSixUnits = [
 ];
 
 const rooms = {
-  lounge: {name:'Grand Living Lounge',src:'./assets/living-lounge.webp',note:'Golden-Hour Skyline Vista'},
-  suite: {name:'Master Suite',src:'./assets/master-suite.webp',note:'Private suite with considered finishes'},
-  skyline: {name:'Golden-Hour Skyline',src:'./assets/golden-hour-view.webp',note:'Panoramic city and sunset outlook'}
+  lounge: {
+    name:'Grand Living Lounge', src:loungeImageUrl, note:'Golden-Hour Skyline Vista', startYaw:0,
+    hotspots:[
+      {label:'Golden-Hour Skyline Vista',note:'A wide sunset view across the city skyline.',yaw:-42,pitch:-4},
+      {label:'Panoramic View',note:'Explore the living space and its full-height windows.',yaw:38,pitch:-6}
+    ]
+  },
+  suite: {
+    name:'Master Suite', src:'./assets/master-suite.webp', note:'Private suite with considered finishes', startYaw:8,
+    hotspots:[
+      {label:'Private Suite',note:'A quiet bedroom with warm finishes and a private outlook.',yaw:-32,pitch:-4},
+      {label:'Panoramic View',note:'Turn toward the suite windows for the city view.',yaw:48,pitch:-5}
+    ]
+  },
+  skyline: {
+    name:'Golden-Hour Skyline', src:loungeImageUrl, note:'Panoramic city and sunset outlook', startYaw:-58,
+    hotspots:[
+      {label:'Golden-Hour Horizon',note:'A wide view toward the evening horizon.',yaw:-20,pitch:0},
+      {label:'Worli Skyline',note:'Look across the illuminated skyline.',yaw:42,pitch:-4}
+    ]
+  }
 };
-rooms.suite.src = masterSuiteUrl;
-rooms.lounge.src = loungeImageUrl;
-levelSixUnits[2].image = masterSuiteUrl;
+levelSixUnits[2].image = rooms.suite.src;
 let selectedFloor = 6;
 let selectedUnitIndex = 0;
 let activeRoom = 'lounge';
-let panTarget = 0, panCurrent = 0, zoom = 1, dragging = false, pointerStart = 0, panStart = 0, rafId = 0;
+let panoramaViewer = null;
+function getPanoramaViewer() {
+  if (!panoramaViewer) {
+    panoramaViewer = createPanoramaViewer($('#tourPanorama'), {
+      onHotspot: item => {
+        $('#hotspotNote').textContent = item.note;
+        $('#hotspotNote').classList.add('show');
+      }
+    });
+  }
+  return panoramaViewer;
+}
 
 function collectionForFloor(level) { return level >= 15 ? collections.crown : level >= 8 ? collections.horizon : collections.emerald; }
 function inventoryForFloor(level) {
@@ -139,36 +160,43 @@ function openDrawer() {
   $('#residenceDrawer').classList.add('open'); $('#residenceDrawer').setAttribute('aria-hidden','false');
 }
 function closeDrawer() { $('#residenceDrawer').classList.remove('open'); $('#residenceDrawer').setAttribute('aria-hidden','true'); }
-function animatePan() {
-  const img = $('#tourImage');
-  const step = () => {
-    panCurrent += (panTarget - panCurrent) * .095;
-    img.style.transform = `translate(calc(-50% + ${panCurrent}px), -50%) scale(${zoom})`;
-    if (Math.abs(panTarget - panCurrent) > .12 || dragging) rafId = requestAnimationFrame(step); else rafId = 0;
-  };
-  if (!rafId) rafId = requestAnimationFrame(step);
-}
 function setRoom(key) {
   if (!rooms[key]) return;
-  activeRoom = key; const room = rooms[key];
-  const image = $('#tourImage');
-  image.style.opacity = '0';
-  image.onload = () => requestAnimationFrame(() => { image.style.opacity = '1'; });
-  image.src = room.src;
-  image.alt = room.name;
-  if (image.complete && image.naturalWidth > 0) requestAnimationFrame(() => { image.style.opacity = '1'; });
-  $('#hotspotNote').textContent = room.note; $('#hotspotNote').classList.remove('show');
-  $$('.room-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.room === key));
-  panTarget = 0; panCurrent = 0; zoom = 1; animatePan();
+  activeRoom = key;
+  const room = rooms[key];
+  $('#hotspotNote').textContent = room.note;
+  $('#hotspotNote').classList.remove('show');
+  $('.room-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.room === key));
+  getPanoramaViewer().load(room.src, room.hotspots, room.startYaw || 0)
+    .then(result => {
+      $('#tourPanorama').dataset.ready = 'true';
+      $('#tourPanorama').setAttribute('aria-label', `${room.name}, ${result.width} by ${result.height} panorama. Drag to rotate, pinch or scroll to zoom.`);
+    })
+    .catch(error => {
+      console.error('Panorama failed to load:', error);
+      $('#tourPanorama').dataset.ready = 'false';
+      $('#hotspotNote').textContent = 'Unable to load this 360° scene. Please refresh and try again.';
+      $('#hotspotNote').classList.add('show');
+    });
 }
 function openTour(room = 'lounge') {
-  setActiveView('tour'); closeDrawer(); setRoom(room);
+  setActiveView('tour');
+  closeDrawer();
+  $('#virtualTour').classList.add('open');
+  $('#virtualTour').setAttribute('aria-hidden','false');
   const unit = inventoryForFloor(selectedFloor)[selectedUnitIndex];
   $('#tourUnitTitle').textContent = unit.title;
   $('.tour-unit-title span').textContent = `${unit.type} · ${unit.area.replace(' RERA Carpet','')}`;
-  $('#virtualTour').classList.add('open'); $('#virtualTour').setAttribute('aria-hidden','false');
+  requestAnimationFrame(() => { getPanoramaViewer().resize(); setRoom(room); });
 }
-function closeTour() { $('#virtualTour').classList.remove('open'); $('#virtualTour').setAttribute('aria-hidden','true'); setActiveView('tower'); }
+function closeTour() {
+  $('#virtualTour').classList.remove('open');
+  $('#virtualTour').setAttribute('aria-hidden','true');
+  if (panoramaViewer) panoramaViewer.setAutoRotate(false);
+  $('#tour360').classList.remove('active');
+  $('#tour360').setAttribute('aria-pressed','false');
+  setActiveView('tower');
+}
 function openBooking() { $('#bookingModal').classList.add('open'); $('#bookingModal').setAttribute('aria-hidden','false'); }
 function closeBooking() { $('#bookingModal').classList.remove('open'); $('#bookingModal').setAttribute('aria-hidden','true'); }
 function openFloorPlan() {
@@ -197,8 +225,25 @@ $('#floorPlanTop').addEventListener('click', openFloorPlan);
 $('#openFloorPlan').addEventListener('click', openFloorPlan);
 $$('[data-close="booking"]').forEach(el => el.addEventListener('click', closeBooking));
 $$('[data-close="floorplan"]').forEach(el => el.addEventListener('click', closeFloorPlan));
-$$('.tour-hotspot').forEach(button => button.addEventListener('click', () => { $('#hotspotNote').textContent = button.dataset.note; $('#hotspotNote').classList.add('show'); }));
-$('#tour360').addEventListener('click', () => { panTarget = panTarget === 0 ? -180 : 0; animatePan(); });
+$('#tour360').addEventListener('click', () => {
+  const active = getPanoramaViewer().setAutoRotate(!getPanoramaViewer().autoRotate);
+  $('#tour360').classList.toggle('active', active);
+  $('#tour360').setAttribute('aria-pressed', String(active));
+});
+$('#tourLighting').addEventListener('click', () => {
+  const bright = getPanoramaViewer().toggleLighting();
+  $('#tourLighting').classList.toggle('active', bright);
+  $('#tourLighting').setAttribute('aria-pressed', String(bright));
+});
+$('#tourMapToggle').addEventListener('click', () => {
+  const open = $('#tourMiniMap').classList.toggle('open');
+  $('#tourMapToggle').classList.toggle('active', open);
+  $('#tourMapToggle').setAttribute('aria-expanded', String(open));
+  $('#tourMiniMap').setAttribute('aria-hidden', String(!open));
+});
+$('#tourMiniMap').addEventListener('click', () => {
+  if (panoramaViewer) panoramaViewer.reset();
+});
 $('#tourFullscreen').addEventListener('click', async () => {
   try { if (!document.fullscreenElement) await $('#virtualTour').requestFullscreen(); else await document.exitFullscreen(); }
   catch (error) { console.warn('Fullscreen unavailable', error); }
@@ -211,12 +256,7 @@ $('#bookingForm').addEventListener('submit', event => {
 });
 $('#bookingSuccess [data-close="booking"]').addEventListener('click', () => { $('#bookingSuccess').hidden = true; });
 
-const panorama = $('#tourPanorama');
-panorama.addEventListener('pointerdown', event => { dragging = true; pointerStart = event.clientX; panStart = panTarget; panorama.setPointerCapture(event.pointerId); });
-panorama.addEventListener('pointermove', event => { if (!dragging) return; panTarget = Math.max(-260, Math.min(260, panStart + (event.clientX - pointerStart) * 1.05)); animatePan(); });
-const stopDrag = () => { dragging = false; animatePan(); };
-panorama.addEventListener('pointerup', stopDrag); panorama.addEventListener('pointercancel', stopDrag); panorama.addEventListener('lostpointercapture', stopDrag);
-panorama.addEventListener('wheel', event => { event.preventDefault(); zoom = Math.max(1, Math.min(1.6, zoom + (event.deltaY < 0 ? .06 : -.06))); animatePan(); }, {passive:false});
+// Drag, pinch and wheel zoom are handled by the WebGL spherical panorama module.
 window.addEventListener('keydown', event => { if (event.key === 'Escape') { closeTour(); closeDrawer(); closeBooking(); closeFloorPlan(); } });
 $$('.view-tab').forEach(tab => tab.addEventListener('click', () => {
   if (tab.dataset.view === 'tour') openTour('lounge');
