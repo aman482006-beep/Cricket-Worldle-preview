@@ -151,7 +151,12 @@ function animatePan() {
 function setRoom(key) {
   if (!rooms[key]) return;
   activeRoom = key; const room = rooms[key];
-  $('#tourImage').src = room.src; $('#tourImage').alt = room.name;
+  const image = $('#tourImage');
+  image.style.opacity = '0';
+  image.onload = () => requestAnimationFrame(() => { image.style.opacity = '1'; });
+  image.src = room.src;
+  image.alt = room.name;
+  if (image.complete && image.naturalWidth > 0) requestAnimationFrame(() => { image.style.opacity = '1'; });
   $('#hotspotNote').textContent = room.note; $('#hotspotNote').classList.remove('show');
   $$('.room-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.room === key));
   panTarget = 0; panCurrent = 0; zoom = 1; animatePan();
