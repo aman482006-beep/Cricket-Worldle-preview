@@ -424,3 +424,20 @@ html,body{background:#02090b;color:#f0f4ee}
   .tour-hotspot-layer .tour-hotspot{font-size:8px!important;padding:6px 9px!important}
   .tour-hotspot-layer .tour-hotspot span{font-size:8px!important}
 }
+
+
+/* Interactive 3D tower viewport */
+.tower-3d-stage{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  width:100%!important;height:100%!important;overflow:hidden!important;
+  background:radial-gradient(ellipse at 53% 48%,rgba(30,66,54,.2),transparent 58%)!important;
+  cursor:grab!important;touch-action:pan-y!important;
+}
+.tower-3d-stage:active{cursor:grabbing!important}
+.tower-3d-canvas{display:block!important;width:100%!important;height:100%!important;outline:0!important}
+.tower-image{opacity:.16!important;mix-blend-mode:screen!important;pointer-events:none!important}
+.tower-shade{z-index:2!important;pointer-events:none!important}
+.topbar,.hero-kicker,.tower-label,.floor-beam,.floor-rail-wrap,.hero-bottom,.edge-explore,.view-tabs{z-index:4!important}
+.tower-label,.floor-beam,.floor-rail-wrap,.hero-bottom,.edge-explore,.view-tabs{pointer-events:auto!important}
+.tower-3d-stage canvas{touch-action:pan-y!important}
+@media(max-width:760px){.tower-3d-stage{inset:50px 0 60px 0!important;height:calc(100% - 110px)!important}}
