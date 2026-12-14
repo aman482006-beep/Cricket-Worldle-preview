@@ -36,7 +36,7 @@ const [css, overrides] = await Promise.all([
   readText('./overrides.css')
 ]);
 const style = document.createElement('style');
-style.textContent = css.replaceAll('./assets/tower-night.webp', towerImageUrl) + '\\n' + overrides;
+style.textContent = css.replaceAll('./assets/tower-night.webp', towerImageUrl) + overrides;
 document.head.append(style);
 
 const $ = (selector, root = document) => root.querySelector(selector);
