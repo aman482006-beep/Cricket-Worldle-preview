@@ -31,9 +31,12 @@ const [styleBase64, towerBase64, masterBase64] = await Promise.all([
 ]);
 const towerImageUrl = `data:image/webp;base64,${towerBase64}`;
 const masterSuiteUrl = `data:image/webp;base64,${masterBase64}`;
-const css = await decodeGzipBase64(styleBase64);
+const [css, overrides] = await Promise.all([
+  decodeGzipBase64(styleBase64),
+  readText('./overrides.css')
+]);
 const style = document.createElement('style');
-style.textContent = css.replaceAll('./assets/tower-night.webp', towerImageUrl);
+style.textContent = css.replaceAll('./assets/tower-night.webp', towerImageUrl) + '\\n' + overrides;
 document.head.append(style);
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -93,6 +96,8 @@ function setFloor(level) {
   $('#labelCollection').textContent = collection.name;
   $('#pillLevel').textContent = `Level ${selectedFloor}`;
   $('#pillCollection').textContent = collection.name;
+  const availability = $('#pillAvailability');
+  if (availability) availability.textContent = selectedFloor === 6 ? '3 residences available' : 'Residence details on request';
   const pct = 75 - (selectedFloor - 1) * 2.25;
   $('#floorBeam').style.top = `${pct}%`;
   $('#towerLabel').style.top = `${pct - 6}%`;
@@ -205,15 +210,3 @@ $$('.view-tab').forEach(tab => tab.addEventListener('click', () => {
   if (tab.dataset.view === 'tower') { closeTour(); closeDrawer(); closeFloorPlan(); setActiveView('tower'); }
 }));
 
-// Subtle pointer parallax gives the static architectural render some depth.
-const towerView = $('#towerView');
-if (matchMedia('(pointer:fine)').matches) {
-  towerView.addEventListener('pointermove', event => {
-    if ($('#residenceDrawer').classList.contains('open')) return;
-    const rect = towerView.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - .5;
-    const y = (event.clientY - rect.top) / rect.height - .5;
-    $('.tower-image').style.backgroundPosition = `calc(50% + ${x*12}px) calc(44% + ${y*8}px)`;
-  });
-  towerView.addEventListener('pointerleave', () => { $('.tower-image').style.backgroundPosition = 'center 44%'; });
-}
