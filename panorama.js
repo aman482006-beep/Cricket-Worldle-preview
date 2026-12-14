@@ -106,9 +106,9 @@ export function createPanoramaViewer(container, { onHotspot = () => {} } = {}) {
   const texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1i(uniforms.panorama, 0);
 
@@ -232,6 +232,9 @@ export function createPanoramaViewer(container, { onHotspot = () => {} } = {}) {
     gl.uniform1f(uniforms.yaw, yaw * Math.PI / 180);
     gl.uniform1f(uniforms.pitch, pitch * Math.PI / 180);
     gl.uniform1f(uniforms.fov, fov);
+    container.dataset.yaw = yaw.toFixed(2);
+    container.dataset.pitch = pitch.toFixed(2);
+    container.dataset.fov = fov.toFixed(2);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     updateHotspots();
@@ -260,7 +263,9 @@ export function createPanoramaViewer(container, { onHotspot = () => {} } = {}) {
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-        gl.generateMipmap(gl.TEXTURE_2D);
+        container.dataset.textureLoaded = 'true';
+        container.dataset.textureWidth = String(image.naturalWidth);
+        container.dataset.textureHeight = String(image.naturalHeight);
         resize();
         start();
         resolve({ width: image.naturalWidth, height: image.naturalHeight });
