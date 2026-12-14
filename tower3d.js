@@ -105,6 +105,7 @@ export function createTower3D(container, { onSelectFloor = () => {} } = {}) {
   animate();selectFloor(6);
   return {
     selectFloor,
+    get selectedFloor(){ return selected; },
     dispose(){disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();renderer.domElement.removeEventListener('click',click);renderer.dispose();container.removeChild(renderer.domElement);}
   };
 }
