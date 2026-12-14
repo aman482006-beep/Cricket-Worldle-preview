@@ -447,3 +447,5 @@ html,body{background:#02090b;color:#f0f4ee}
 .tour-controls button{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;pointer-events:auto!important}
 .tour-controls{width:auto!important;min-width:84px!important;min-height:40px!important;right:18px!important;left:auto!important;z-index:30!important}
 .tour-topbar{z-index:25!important}
+
+#tourFullscreen,#tour360{display:flex!important;visibility:visible!important;opacity:1!important;width:38px!important;height:38px!important;}
